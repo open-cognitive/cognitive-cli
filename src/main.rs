@@ -5,58 +5,49 @@ use std::net::TcpStream;
 
 #[derive(Serialize)]
 struct TaskRequest {
-    task_input: u8,
+    prompt: String, // Artık u8 sayı değil, metin (Prompt) gönderiyoruz
 }
 
 #[derive(Deserialize, Debug)]
 struct TaskResponse {
-    result: u8,
+    result: String, // Yanıt da metin olacak
     status: String,
 }
 
 fn main() -> std::io::Result<()> {
-    // 1. Kullanıcıdan argümanı al
     let args: Vec<String> = env::args().collect();
     if args.len() < 2 {
-        println!("Kullanım: cargo run -- <görev_sayisi>");
-        println!("Örnek: cargo run -- 9");
+        println!("Kullanım: cargo run -- \"Görev metni\"");
+        println!("Örnek: cargo run -- \"Hava durumunu getir\"");
         std::process::exit(1);
     }
 
-    let input_val: u8 = args[1].parse().expect("Lütfen 0-255 arası bir sayı girin!");
+    // Kullanıcının girdiği kelimeleri birleştir
+    let input_prompt = args[1..].join(" ");
 
     println!("🚀 Open-Cognitive CLI Başlatılıyor...");
-    println!("Çekirdeğe (Daemon) bağlanılıyor (127.0.0.1:8080)...");
+    println!("Görev iletiliyor: \"{}\"", input_prompt);
 
-    // 2. Çekirdeğe TCP üzerinden bağlan
     match TcpStream::connect("127.0.0.1:8080") {
         Ok(mut stream) => {
-            println!("Bağlantı başarılı. Görev iletiliyor: {}", input_val);
-
-            // 3. Veriyi JSON'a çevir ve gönder
-            let request = TaskRequest { task_input: input_val };
+            let request = TaskRequest { prompt: input_prompt };
             let request_json = serde_json::to_string(&request).unwrap();
             stream.write_all(request_json.as_bytes())?;
 
-            // 4. Çekirdekten (Kernel) gelecek yanıtı bekle
-            let mut buffer = [0; 512];
+            let mut buffer = [0; 1024];
             let size = stream.read(&mut buffer)?;
             
             if size > 0 {
                 let response_str = String::from_utf8_lossy(&buffer[..size]);
                 if let Ok(response) = serde_json::from_str::<TaskResponse>(&response_str) {
-                    println!("\n🎉 MUHTEŞEM! Görev Tamamlandı!");
-                    println!("Durum: {}", response.status);
-                    println!("Nihai Sonuç: {}", response.result);
+                    println!("\n🎉 GÖREV TAMAMLANDI!");
+                    println!("Ajanın Yanıtı: {}", response.result);
                 } else {
                     println!("Yanıt ayrıştırılamadı: {}", response_str);
                 }
             }
         }
-        Err(e) => {
-            println!("Çekirdeğe bağlanılamadı! Logic Gate Core'un çalıştığından emin olun.");
-            println!("Hata: {}", e);
-        }
+        Err(e) => println!("Çekirdeğe bağlanılamadı! Hata: {}", e),
     }
 
     Ok(())
