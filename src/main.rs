@@ -9,6 +9,7 @@ struct TaskRequest {
 }
 
 #[derive(Deserialize, Debug)]
+#[allow(dead_code)]
 struct TaskResponse {
     result: String, // Yanıt da metin olacak
     status: String,
