@@ -11,10 +11,13 @@ struct TaskRequest { prompt: String }
 struct TaskResponse { result: String, status: String }
 
 fn main() {
+    // Terminal ekranını tamamen temizle (ANSI Clear Screen)
+    print!("\x1B[2J\x1B[1;1H");
+    
     println!("============================================================");
-    println!("🚀 OPEN-COGNITIVE OS: ETKİLEŞİMLİ BİLİŞSEL KABUK BAŞLATILDI!");
-    println!("   Sisteme istediğiniz kadar görev verebilirsiniz.");
-    println!("   (Çıkmak için 'exit' veya 'quit' yazın)");
+    println!("🌐 OPEN-COGNITIVE OS v0.2.0 (User Space)");
+    println!("   Hoş geldiniz. Bilişsel Çekirdek arka planda dinliyor.");
+    println!("   Sistemi kapatmak için 'exit' veya 'quit' yazın.");
     println!("============================================================\n");
 
     loop {
@@ -26,7 +29,7 @@ fn main() {
         let input_prompt = input_prompt.trim();
 
         if input_prompt == "exit" || input_prompt == "quit" {
-            println!("👋 Görüşmek üzere!");
+            println!("👋 Oturum kapatılıyor...");
             break;
         }
 
@@ -51,7 +54,7 @@ fn main() {
                     }
                 }
             }
-            Err(e) => println!("❌ Çekirdeğe bağlanılamadı! Hata: {}\n", e),
+            Err(_) => println!("❌ Çekirdeğe bağlanılamadı! Sistem arka planda çökmüş olabilir.\n"),
         }
     }
 }
